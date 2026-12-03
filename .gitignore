@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/
+leads/
+output/
+storage/
+.DS_Store
