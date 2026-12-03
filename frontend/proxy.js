@@ -24,13 +24,24 @@ export function proxy(request) {
 
   const { pathname, search } = request.nextUrl;
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    const backend = process.env.BACKEND_URL || (process.env.VERCEL ? "" : "http://127.0.0.1:3001");
-    if (!backend) return NextResponse.json({ error: "Set BACKEND_URL in the frontend project's environment variables." }, { status: 500 });
+    let backend = (process.env.BACKEND_URL || (process.env.VERCEL ? "" : "http://127.0.0.1:3001")).trim().replace(/\/+$/, "");
+    if (!backend) return NextResponse.json({ error: "Set BACKEND_URL in the frontend project's environment variables, then redeploy." }, { status: 500 });
+    if (!/^https?:\/\//i.test(backend)) backend = "https://" + backend; // "my-api.up.railway.app" works too
+    let target;
+    try {
+      target = new URL(pathname + search, backend);
+    } catch {
+      return NextResponse.json({ error: `BACKEND_URL is not a valid address: "${process.env.BACKEND_URL}"` }, { status: 500 });
+    }
+    if (!process.env.API_SECRET && process.env.VERCEL) {
+      return NextResponse.json({ error: "Set API_SECRET in the frontend project's environment variables (same value as the backend), then redeploy." }, { status: 500 });
+    }
     const headers = new Headers(request.headers);
     headers.delete("authorization"); // the app password stays here
     headers.delete("cookie");
+    headers.delete("host");
     if (process.env.API_SECRET) headers.set("x-api-key", process.env.API_SECRET);
-    return NextResponse.rewrite(new URL(pathname + search, backend), { request: { headers } });
+    return NextResponse.rewrite(target, { request: { headers } });
   }
   return NextResponse.next();
 }
