@@ -24,8 +24,7 @@ export function proxy(request) {
 
   const { pathname, search } = request.nextUrl;
   if (pathname === "/api" || pathname.startsWith("/api/")) {
-    let backend = (process.env.BACKEND_URL);
-    if (!backend) return NextResponse.json({ error: "Set BACKEND_URL in the frontend project's environment variables, then redeploy." }, { status: 500 });
+    let backend = process.env.BACKEND_URL || "https://hashfor-email-sender-backend-sigma.vercel.app";
     if (!/^https?:\/\//i.test(backend)) backend = "https://" + backend; // "my-api.up.railway.app" works too
     let target;
     try {
