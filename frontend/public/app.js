@@ -436,7 +436,11 @@ async function pageTemplates() {
         const r = await api(`/api/templates/${TPL_SEL}/preview`, {method: "POST", json: {subject: TPL[TPL_SEL].subject, body: TPL[TPL_SEL].body}});
         if (seq !== pvSeq) return;
         $("#t-pv-subject").textContent = r.subject; $("#t-pv-sub").textContent = `Sample lead · score ${r.score}`;
-        const fr = $("#t-frame"); fr.srcdoc = r.html; fr.onload = () => fr.style.height = (fr.contentDocument.documentElement.scrollHeight + 10) + "px";
+        const previewHtml = r.html.replace(
+          '<td class="px" style="padding:26px 36px 4px 36px;">',
+          '<td class="px" align="center" style="padding:26px 36px 4px 36px;text-align:center;">'
+        );
+        const fr = $("#t-frame"); fr.srcdoc = previewHtml; fr.onload = () => fr.style.height = (fr.contentDocument.documentElement.scrollHeight + 10) + "px";
       } catch (e) { if (seq === pvSeq) { $("#t-pv-subject").textContent = "⚠ " + e.message; } }
     }, 350);
   };
